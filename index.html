@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fiche véhicule</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial;}
+    body{max-width:980px;margin:24px auto;padding:20px;background:#f7f9fb;border-radius:10px;box-shadow:0 6px 20px rgba(15,23,42,0.08)}
+    h1{font-size:1.6rem;margin-bottom:8px}
+    form{background:#fff;padding:18px;border-radius:10px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .field{flex:1 1 220px;min-width:180px}
+    label{display:block;font-weight:600;margin-bottom:6px;font-size:.92rem}
+    input,select,textarea{width:100%;padding:8px 10px;border:1px solid #d2d8df;border-radius:8px;font-size:.95rem}
+    textarea{min-height:80px;resize:vertical}
+    .small{font-size:.85rem;color:#555;margin-top:6px}
+    .controls{display:flex;gap:8px;align-items:center}
+    .inline{display:inline-flex;gap:8px;align-items:center}
+    .result{background:#f1f6ff;padding:10px;border-radius:8px;border:1px solid #dbe9ff}
+    button{background:#2563eb;color:white;padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+    button.secondary{background:#fff;border:1px solid #c5cfdf;color:#0f172a}
+    .photo-preview{max-width:160px;max-height:120px;border-radius:6px;display:block;margin-top:8px}
+    .note{font-size:.85rem;color:#666}
+  </style>
+</head>
+<body>
+  <h1>Fiche de sortie véhicule</h1>
+  <form id="fiche" onsubmit="event.preventDefault(); downloadJSON()">
+    <div class="row">
+      <div class="field">
+        <label for="vehicule">Choix du véhicule</label>
+        <select id="vehicule" required>
+          <option value="">-- Choisir --</option>
+          <option value="Renault Trafic 1">Renault Trafic</option>
+          <option value="Renault Trafic 2">Renault Trafic</option>
+          <option value="Peugeot Tepee">Peugeot Tepee</option>
+        </select>
+        <div class="small">(les deux premiers sont des Renault Trafic — intentionnel)</div>
+      </div>
+
+      <div class="field">
+        <label for="nom">Nom de la personne</label>
+        <input id="nom" list="noms" placeholder="Tapez votre nom" required />
+        <datalist id="noms">
+          <option value="Martin Dupont"></option>
+          <option value="Sophie Martin"></option>
+          <option value="Ahmed Ben"></option>
+        </datalist>
+        <div class="small">Vous pouvez saisir un nom libre ou sélectionner un nom proposé.</div>
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" type="date" required />
+      </div>
+    </div>
+
+    <h3>Kilométrage</h3>
+    <div class="row">
+      <div class="field">
+        <label for="kmDepart">KM départ</label>
+        <input id="kmDepart" type="number" min="0" step="1" required />
+      </div>
+      <div class="field">
+        <label for="kmArrive">KM arrivée</label>
+        <input id="kmArrive" type="number" min="0" step="1" required />
+      </div>
+      <div class="field">
+        <label for="distance">Distance parcourue (km)</label>
+        <input id="distance" readonly />
+      </div>
+    </div>
+
+    <h3>Heures</h3>
+    <div class="row">
+      <div class="field">
+        <label for="heureDepart">Heure départ</label>
+        <input id="heureDepart" type="time" required />
+      </div>
+      <div class="field">
+        <label for="heureArrive">Heure arrivée</label>
+        <input id="heureArrive" type="time" required />
+      </div>
+      <div class="field">
+        <label for="duree">Durée</label>
+        <input id="duree" readonly />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="motif">Motif</label>
+        <input id="motif" placeholder="ex: Rendez-vous client, livraison, dépannage..." />
+      </div>
+      <div class="field">
+        <label for="observation">Observation</label>
+        <textarea id="observation" placeholder="Observations, remarques..."></textarea>
+      </div>
+    </div>
+
+    <h3>Consommation</h3>
+    <div class="row">
+      <div class="field">
+        <label for="litres">Litres consommés (remplissage)</label>
+        <input id="litres" type="number" min="0" step="0.1" />
+        <div class="small">Entrez le nombre de litres consommés lors du trajet.</div>
+      </div>
+      <div class="field">
+        <label for="conso">Consommation (L/100 km)</label>
+        <input id="conso" readonly />
+      </div>
+      <div class="field">
+        <label for="consoKmL">Consommation (L/km)</label>
+        <input id="consoKmL" readonly />
+      </div>
+    </div>
+
+    <h3>Dommage / Photo</h3>
+    <div class="row">
+      <div class="field">
+        <label>Véhicule endommagé ?</label>
+        <div class="inline">
+          <label><input type="radio" name="damaged" value="non" checked /> Non</label>
+          <label><input type="radio" name="damaged" value="oui" /> Oui</label>
+        </div>
+        <div class="small">Si oui, téléchargez une photo ci-dessous.</div>
+      </div>
+      <div class="field" id="photoField" style="display:none">
+        <label for="photo">Photo du dommage</label>
+        <input id="photo" type="file" accept="image/*" />
+        <img id="preview" class="photo-preview" style="display:none" alt="Aperçu photo" />
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+      <button type="button" onclick="calculer()">Calculer consommation</button>
+      <button type="submit">Télécharger fiche (JSON)</button>
+      <button type="button" class="secondary" onclick="resetForm()">Réinitialiser</button>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="result">
+        <strong>Résultats:</strong>
+        <div id="resultText" class="note">Aucun calcul effectué</div>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    const kmDepart = document.getElementById('kmDepart');
+    const kmArrive = document.getElementById('kmArrive');
+    const distance = document.getElementById('distance');
+    const litres = document.getElementById('litres');
+    const conso = document.getElementById('conso');
+    const consoKmL = document.getElementById('consoKmL');
+    const resultText = document.getElementById('resultText');
+    const heureDepart = document.getElementById('heureDepart');
+    const heureArrive = document.getElementById('heureArrive');
+    const duree = document.getElementById('duree');
+    const photoField = document.getElementById('photoField');
+    const photoInput = document.getElementById('photo');
+    const preview = document.getElementById('preview');
+
+    // show/hide photo input
+    document.querySelectorAll('input[name="damaged"]').forEach(r=>r.addEventListener('change', e=>{
+      if(e.target.value === 'oui') photoField.style.display = 'block';
+      else { photoField.style.display = 'none'; preview.style.display='none'; photoInput.value = '' }
+    }));
+
+    // preview photo
+    photoInput.addEventListener('change', e=>{
+      const file = e.target.files[0];
+      if(!file) { preview.style.display='none'; return }
+      const url = URL.createObjectURL(file);
+      preview.src = url; preview.style.display='block';
+    });
+
+    // calculate distance when km change
+    function calculerDistance(){
+      const d1 = Number(kmDepart.value);
+      const d2 = Number(kmArrive.value);
+      if(!isFinite(d1) || !isFinite(d2) || d2 < d1) { distance.value = '' ; return null }
+      const dist = d2 - d1;
+      distance.value = dist.toFixed(0);
+      return dist;
+    }
+    kmDepart.addEventListener('input', ()=>{ calculerDistance(); calculerConso(); });
+    kmArrive.addEventListener('input', ()=>{ calculerDistance(); calculerConso(); });
+    litres.addEventListener('input', calculerConso);
+
+    // calculate consumption
+    function calculerConso(){
+      const dist = calculerDistance();
+      const l = Number(litres.value);
+      if(!dist || dist <= 0 || !isFinite(l) || l <= 0){ conso.value=''; consoKmL.value=''; return null }
+      const lPer100 = (l / dist) * 100;
+      const lPerKm = l / dist;
+      conso.value = lPer100.toFixed(2);
+      consoKmL.value = lPerKm.toFixed(4);
+      return {lPer100, lPerKm};
+    }
+
+    // calculate duration between times HH:MM
+    function calculerDuree(){
+      const hd = heureDepart.value;
+      const ha = heureArrive.value;
+      if(!hd || !ha) { duree.value = ''; return null }
+      // assume same day; if arrival < depart assume next day
+      const [h1,m1] = hd.split(':').map(Number);
+      const [h2,m2] = ha.split(':').map(Number);
+      let t1 = h1*60 + m1;
+      let t2 = h2*60 + m2;
+      if(t2 < t1) t2 += 24*60;
+      const diff = t2 - t1;
+      const hh = Math.floor(diff/60); const mm = diff % 60;
+      duree.value = hh + 'h ' + (mm<10?('0'+mm):mm);
+      return diff;
+    }
+    heureDepart.addEventListener('input', calculerDuree);
+    heureArrive.addEventListener('input', calculerDuree);
+
+    // main calculate button
+    function calculer(){
+      const dist = calculerDistance();
+      const con = calculerConso();
+      const dur = calculerDuree();
+      let t = [];
+      if(dist !== null) t.push('Distance: ' + dist + ' km');
+      if(dur !== null) t.push('Durée: ' + duree.value);
+      if(con) t.push('Consommation: ' + con.lPer100.toFixed(2) + ' L/100km (' + con.lPerKm.toFixed(4) + ' L/km)');
+      if(t.length===0) resultText.textContent = 'Remplissez les KM, heures ou litres pour obtenir un calcul.'
+      else resultText.textContent = t.join(' — ');
+    }
+
+    // download filled form as JSON
+    function downloadJSON(){
+      const form = document.getElementById('fiche');
+      const data = {
+        vehicule: document.getElementById('vehicule').value,
+        nom: document.getElementById('nom').value,
+        date: document.getElementById('date').value,
+        kmDepart: Number(kmDepart.value),
+        kmArrive: Number(kmArrive.value),
+        distance: distance.value,
+        heureDepart: heureDepart.value,
+        heureArrive: heureArrive.value,
+        duree: duree.value,
+        motif: document.getElementById('motif').value,
+        observation: document.getElementById('observation').value,
+        litres: Number(litres.value),
+        consoL100: conso.value,
+        consoLkm: consoKmL.value,
+        damaged: document.querySelector('input[name="damaged"]:checked').value,
+      };
+      // attach photo as data URL if present and checked
+      const damaged = data.damaged === 'oui';
+      const file = photoInput.files[0];
+      if(damaged && file){
+        const reader = new FileReader();
+        reader.onload = function(evt){
+          data.photoDataUrl = evt.target.result;
+          triggerDownload(data);
+        }
+        reader.readAsDataURL(file);
+      } else {
+        triggerDownload(data);
+      }
+    }
+    function triggerDownload(data){
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const nom = document.getElementById('nom').value || 'fiche';
+      a.download = `${nom.replace(/\s+/g,'_')}_fiche_vehicule.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function resetForm(){
+      document.getElementById('fiche').reset();
+      distance.value=''; conso.value=''; consoKmL.value=''; duree.value=''; resultText.textContent='Aucun calcul effectué'; preview.style.display='none'; photoField.style.display='none';
+    }
+
+  </script>
+</body>
+</html>
